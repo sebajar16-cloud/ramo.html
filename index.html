@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ramo con Lazo Tails Down (flores reducidas)</title>
+  <style>
+    body {
+      background-color: lavenderblush;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    canvas {
+      background-color: lavenderblush;
+    }
+  </style>
+</head>
+<body>
+<canvas id="canvas" width="800" height="600"></canvas>
+
+<script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const centroX = canvas.width / 2;
+  const centroY = canvas.height / 2 + 50;
+
+  function dibujarPetalo(cx, cy, radio, angulo) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angulo);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(radio * 0.5, -radio, radio * 1.5, -radio, radio * 2, 0);
+    ctx.bezierCurveTo(radio * 1.5, radio, radio * 0.5, radio, 0, 0);
+    ctx.fillStyle = "gold";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function dibujarFlor(cx, cy, radio, petalos) {
+    for (let i = 0; i < petalos; i++) {
+      const ang = (i * 2 * Math.PI) / petalos;
+      dibujarPetalo(cx, cy, radio, ang);
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, radio * 0.5, 0, 2 * Math.PI);
+    ctx.fillStyle = "orange";
+    ctx.fill();
+  }
+
+  function dibujarTallo(x, y, xFinal, yFinal) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(xFinal, yFinal);
+    ctx.strokeStyle = "forestgreen";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function dibujarCorazon(x, y, tam) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-tam/2, -tam/2, -tam, tam/3, 0, tam);
+    ctx.bezierCurveTo(tam, tam/3, tam/2, -tam/2, 0, 0);
+    ctx.fillStyle = 'hotpink';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function dibujarLazoTailsDown(x, y) {
+    const size = 40;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Moños laterales
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-size, -size, -size * 1.5, size, 0, size / 2);
+    ctx.fillStyle = "crimson";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(size, -size, size * 1.5, size, 0, size / 2);
+    ctx.fill();
+
+    // Cintas colgando (tails)
+    ctx.beginPath();
+    ctx.moveTo(-10, size / 2);
+    ctx.lineTo(-25, size * 2);
+    ctx.lineTo(-5, size * 2);
+    ctx.lineTo(-10, size / 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(10, size / 2);
+    ctx.lineTo(25, size * 2);
+    ctx.lineTo(5, size * 2);
+    ctx.lineTo(10, size / 2);
+    ctx.fill();
+
+    // Nudo central
+    ctx.beginPath();
+    ctx.arc(0, 0, size / 4, 0, Math.PI * 2);
+    ctx.fillStyle = "darkred";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function dibujarRamo() {
+    const flores = [];
+    const niveles = 3; // 🔻 REDUCIDO 30% aprox
+    const espacioX = 45;
+    const espacioY = 45;
+
+    for (let nivel = 0; nivel < niveles; nivel++) {
+      const cantidad = niveles + Math.floor(Math.sin((nivel / niveles) * Math.PI) * niveles);
+      const y = centroY - 200 + nivel * espacioY;
+      for (let i = 0; i < cantidad; i++) {
+        const x = centroX + (i - (cantidad - 1) / 2) * espacioX;
+        flores.push({ x, y });
+      }
+    }
+
+    const yPunta = canvas.height - 20;
+
+    // Tallos
+    flores.forEach(f => {
+      dibujarTallo(f.x, f.y + 20, centroX, yPunta);
+    });
+
+    // Flores
+    flores.forEach(f => {
+      dibujarFlor(f.x, f.y, 18, 8);
+    });
+
+    // Corazones en las esquinas
+    const m = 30;
+    const s = 25;
+    dibujarCorazon(m, m, s);
+    dibujarCorazon(canvas.width - m, m, s);
+    dibujarCorazon(m, canvas.height - m, s);
+    dibujarCorazon(canvas.width - m, canvas.height - m, s);
+    // Texto
+    ctx.fillStyle = "darkred";
+    ctx.font = "24px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Para la niña mas bonita de parte de sebas xd", centroX, 50);
+  }
+
+  dibujarRamo();
+</script>
+</body>
+</html>
+
+
+
